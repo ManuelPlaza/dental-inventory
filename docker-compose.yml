@@ -1,0 +1,26 @@
+services:
+  inventory:
+    image: dental-inventory:1.0
+    ports:
+      # Puerto del host : puerto del contenedor
+      # El contenedor expone 8081, lo mapeamos al 8081 del host.
+      - "8081:8081"
+    networks:
+      - dental-net
+    environment:
+      # Dentro de Docker la BD no es localhost:5433 sino db:5432
+      # (nombre del servicio en la red dental-net : puerto interno del contenedor)
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/dental_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      # El mismo secreto que usa el Go backend para firmar los tokens JWT.
+      JWT_SECRET: ${JWT_SECRET}
+      # Sobreescribe el puerto definido en application.properties.
+      SERVER_PORT: 8081
+# Se une a la red existente del Go backend en vez de crear una nueva.
+# El nombre real de la red en Docker es dental-app-backend_dental-net
+# porque Docker Compose antepone el nombre del directorio del proyecto.
+networks:
+  dental-net:
+    external: true
+    name: dental-app-backend_dental-net
